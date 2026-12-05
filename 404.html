@@ -8,15 +8,18 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <script>
         /**
-         * GitHub Pages отдаёт этот файл для /anime/:id и других неизвестных путей.
-         * Маршруты сайта → экран «Подбор сервера» (без вспышки декоративного 404).
+         * GitHub Pages отдаёт этот файл для неизвестных путей.
+         * /anime/:id, host-swap /animes/{z?}id-slug и разделы сайта → «Подбор сервера».
          */
         (function () {
             var path = window.location.pathname || "/";
+            var animesSwap = path.match(/^\/animes\/(?:[a-z])?(\d+)(?:-[a-z0-9-]*)?(?:\/|$)/i);
+            var routePath = animesSwap ? ("/anime/" + animesSwap[1]) : path;
             var shouldRoute =
-                /^\/anime\/\d+/i.test(path) ||
+                /^\/anime\/(?:[a-z])?\d+/i.test(routePath) ||
+                Boolean(animesSwap) ||
                 /^\/(history|favorites|calendar|search|login|user|admin)(\/|$)/i.test(path);
-            window.__TA_ROUTE_PATH = path;
+            window.__TA_ROUTE_PATH = routePath;
             if (shouldRoute) {
                 document.documentElement.setAttribute("data-route", "1");
                 document.title = "Подбор сервера | Track Anime";
